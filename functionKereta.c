@@ -140,3 +140,89 @@ void bacaPenumpang(Penumpang p[], int *jumlah) {
 
     fclose(file);
 }
+
+//status dan pencarian tiket
+// Mencari transaksi berdasarkan ID
+// Hasil: posisi (index) di array, atau -1 kalau tidak ketemu
+int searchingTransaksi(Transaksi t[], int jumlah, int idTransaksi)
+{
+    for (int i = 0; i < jumlah; i++)
+    {
+        if (t[i].idTransaksi == idTransaksi)
+        {
+            return i;
+        }
+    }
+    return -1;
+}
+ 
+// Mengubah status transaksi
+// statusBaru: 0 = belum dibayar, 1 = sudah dibayar, 2 = dibatalkan
+void ubahStatus(Transaksi t[], int jumlah, int idTransaksi, int statusBaru)
+{
+    if (statusBaru < 0 || statusBaru > 2)
+    {
+        printf("Status baru tidak valid!\n");
+        return;
+    }
+ 
+    int idx = searchingTransaksi(t, jumlah, idTransaksi);
+    if (idx == -1)
+    {
+        printf("Transaksi dengan ID %d tidak ditemukan.\n", idTransaksi);
+        return;
+    }
+ 
+    t[idx].status = (StatusPembayaran)statusBaru;
+    printf("Status transaksi ID %d berhasil diubah.\n", idTransaksi);
+}
+ 
+// Menampilkan transaksi yang statusnya sama dengan "status"
+void tampilkanBerdasarkanStatus(Transaksi t[], int jumlah, int status)
+{
+    int ditemukan = 0;
+ 
+    for (int i = 0; i < jumlah; i++)
+    {
+        if (t[i].status == status)
+        {
+            printf("ID: %d | Penumpang: %d | Kereta: %d | Tiket: %d | Total: %.2f\n",
+                   t[i].idTransaksi,
+                   t[i].idPenumpang,
+                   t[i].idKereta,
+                   t[i].jumlahTiket,
+                   t[i].totalHarga);
+            ditemukan++;
+        }
+    }
+ 
+    if (ditemukan == 0)
+    {
+        printf("Tidak ada transaksi dengan status tersebut.\n");
+    }
+}
+ 
+// Mengurutkan transaksi berdasarkan ID dari kecil ke besar (bubble sort)
+void sortingTransaksi(Transaksi t[], int jumlah)
+{
+    Transaksi temp;
+ 
+    for (int i = 0; i < jumlah - 1; i++)
+    {
+        for (int j = 0; j < jumlah - i - 1; j++)
+        {
+            if (t[j].idTransaksi > t[j + 1].idTransaksi)
+            {
+                temp = t[j];
+                t[j] = t[j + 1];
+                t[j + 1] = temp;
+            }
+        }
+    }
+}
+ 
+// Menampilkan tiket yang belum dibayar
+void tampilkanTiketBelumDibayar(Transaksi t[], int jumlah)
+{
+    tampilkanBerdasarkanStatus(t, jumlah, belumDibayar);
+}
